@@ -1,0 +1,12 @@
+Schach-Analyse am Handy
+=======================
+
+Eigenständige Seite: Alles läuft im Browser, ohne Server und ohne Laptop. Die Engine „Springer“ (WebAssembly) rechnet in
+einem Web-Worker. Öffne index.html über eine Internetadresse (https://…) oder einen lokalen Webserver – direkt aus dem
+Dateisystem (file://) erlauben Browser keine Web-Worker.
+
+Nutzung nur für beendete Partien, Puzzles und Training; nicht in laufenden Partien gegen andere Menschen (Fair Play, FIDE Art. 11.3).
+
+Lizenz: GPL-3.0-or-later (Datei LICENSE im Projekt). Enthalten: chessground (GPL-3.0+), chess.js (BSD-2-Clause), Figurensatz cburnett
+(GPLv2+), Springer-Engine (Projektlizenz), Eröffnungsdaten des Bots aus lichess-org/chess-openings (CC0).
+Den Quelltext der Seite liefert das Projekt schach-analyse (web/, engine/).

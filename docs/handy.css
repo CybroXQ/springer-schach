@@ -1,0 +1,13 @@
+/* Agent 8 – Ergänzungen für die Handy-Seite (die Grundgestaltung kommt aus style.css). */
+body.handy #navigation { flex-wrap: nowrap; }
+body.handy #navigation button { min-height: 44px; flex: 1 1 auto; }
+body.handy #navigation button[aria-current="page"] { background: var(--akzent); color: var(--akzent-text); }
+body.handy #status-zeile { flex-wrap: wrap; font-size: .8rem; line-height: 1.3; }
+#rochade-leiste { margin: .4rem 0; }
+#rochade-leiste .recht { min-height: 40px; flex: 1 1 45%; }
+#rochade-leiste .recht[aria-pressed="true"] { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
+#btn-seite[aria-pressed="true"] { background: var(--flaeche-2); }
+.handy #bot-bereich { padding: .2rem 0; }
+@media (max-width: 860px) {
+  body.handy #status-fair { display: block; width: 100%; }
+}

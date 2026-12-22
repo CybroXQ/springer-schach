@@ -1,0 +1,26 @@
+# Springer – UCI-Schachengine der Schach-Analyse-App.
+# Eigentuemer: Agent 6 (Geruest: Agent 4). Siehe docs/engine_bauplan.md und docs/architektur.md.
+# Keine externen Crates im Engine-Kern (Bauplan Abschnitt 1). Dev-Dependencies fuer Tests sind erlaubt.
+
+[package]
+name = "springer"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Springer: UCI-Schachengine fuer Analyse beendeter Partien und Training"
+publish = false
+
+[[bin]]
+name = "springer"
+path = "src/main.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
