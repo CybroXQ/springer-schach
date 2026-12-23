@@ -143,7 +143,7 @@ export async function baueBotAnsicht(wurzel, { engine, beiStatus = () => {}, bei
 
   function baueNotation(ergebnis) {
     const c = new Chess();
-    const botName = `Aegis-Bot (≈${G.elo} Elo)`;
+    const botName = `Maia-Bot (≈${G.elo} Elo)`;
     c.header("Event", "Partie gegen den Bot", "Site", "lokal", "Date", new Date().toISOString().slice(0, 10).replace(/-/g, "."),
       "White", G.spieler === "w" ? "Du" : botName, "Black", G.spieler === "b" ? "Du" : botName, "Result", ergebnis);
     for (const u of G.verlauf) ziehe(c, u);

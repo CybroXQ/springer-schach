@@ -46,7 +46,17 @@ edit("wasm-adapter.js", '{ name: "springer" }', '{ name: "aegis" }')
 edit("wasm-adapter.js", '"Springer (WebAssembly im Browser)"', '"Aegis (WebAssembly im Browser)"')
 edit("handy.js", "Engine: Springer (WebAssembly", "Engine: Aegis (WebAssembly")
 edit("handy.js", '${info.simd ? ", SIMD" : ""}', "")
-edit("bot-ui.js", "Springer-Bot (≈", "Aegis-Bot (≈")
+edit("bot-ui.js", "Springer-Bot (≈", "Maia-Bot (≈")
+# the bot: Maia networks (human-like) with Aegis as checker; replaces the strength model tuned for Springer
+shutil.copyfile(HERE / "bot_human.js", out / "bot.js")
+for name in ("maia.js", "maiabot.js"):
+    shutil.copyfile(HERE / name, out / name)
+(out / "maia").mkdir()
+for net in sorted((HERE / "maia").glob("maia-*.pb.gz")):
+    shutil.copyfile(net, out / "maia" / net.name)
+(out / "maia" / "LIESMICH.txt").write_text("Maia-1 weights from https://github.com/CSSLab/maia-chess (release v1.0), licence GPL-3.0, unchanged.\n", encoding="utf-8")
+(out / "daten" / "bot_stufen.json").unlink()
+(out / "daten" / "bot_eroeffnungen.json").unlink()
 
 edit("index.html", "<title>Schach-Analyse am Handy</title>", '<title>Aegis Schach</title>\n  <meta name="apple-mobile-web-app-title" content="Aegis">')
 edit("index.html", "<h1>Schach-Analyse</h1>", "<h1>Aegis Schach</h1>")
@@ -54,7 +64,7 @@ start = (out / "index.html").read_text(encoding="utf-8")
 a, b = start.index('  <meta name="claude:search"'), start.index('  <link rel="icon"')
 (out / "index.html").write_bytes((start[:a] + start[b:]).encode("utf-8"))
 edit("index.html", "Engine „Springer“ (eigene Schachengine, als WebAssembly): GPL-3.0-or-later.",
-     "Engine „Aegis“ (eigene Schachengine in C++, als WebAssembly): GPL-3.0-or-later.</li>\n      <li>Die Elo-Stufen des Bots wurden für die Engine „Springer“ eingestellt und sind für Aegis nicht nachgemessen.")
+     "Engine „Aegis“ (eigene Schachengine in C++, als WebAssembly): GPL-3.0-or-later.</li>\n      <li>Der Bot nutzt die Netze „Maia-1“ (CSSLab, University of Toronto; GPL-3.0), ab 2000 Elo von Aegis geprüft. Die Elo-Zahl ist eine Näherung, nicht offiziell gemessen.")
 edit("index.html", "Die Engine „Springer“ läuft", "Die Engine „Aegis“ läuft")
 edit("manifest.webmanifest", '"name":"Schach-Analyse","short_name":"Schach"', '"name":"Aegis Schach","short_name":"Aegis"')
 

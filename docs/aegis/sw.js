@@ -1,4 +1,4 @@
-const CACHE = "aegis-3f04dbbbad7c";
+const CACHE = "aegis-feb677f509eb";
 const DATEIEN = [
 "./",
 "./LICENSE",
@@ -11,8 +11,6 @@ const DATEIEN = [
 "./bot-ui.js",
 "./bot.css",
 "./bot.js",
-"./daten/bot_eroeffnungen.json",
-"./daten/bot_stufen.json",
 "./editor_logik.js",
 "./engine-adapter.js",
 "./engine-worker.js",
@@ -23,6 +21,18 @@ const DATEIEN = [
 "./icon-192.png",
 "./icon-512.png",
 "./index.html",
+"./maia.js",
+"./maia/LIESMICH.txt",
+"./maia/maia-1100.pb.gz",
+"./maia/maia-1200.pb.gz",
+"./maia/maia-1300.pb.gz",
+"./maia/maia-1400.pb.gz",
+"./maia/maia-1500.pb.gz",
+"./maia/maia-1600.pb.gz",
+"./maia/maia-1700.pb.gz",
+"./maia/maia-1800.pb.gz",
+"./maia/maia-1900.pb.gz",
+"./maiabot.js",
 "./manifest.webmanifest",
 "./pruefung.js",
 "./style.css",
