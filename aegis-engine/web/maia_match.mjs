@@ -84,6 +84,10 @@ async function player(spec) {
     const net = netFor(Number(value));
     return { async move({ fens, legal }) { return net.policy(fens, legal)[0].uci; } };
   }
+  if (kind === "var") { // another maiabot variant: var:name:elo, file VARDIR/name.cjs
+    const elo = Number(spec.split(":")[2]), net = netFor(maiaNetFor(elo)), bot = require(path.join(process.env.VARDIR, value + ".cjs"));
+    return { async move({ fens, legal }) { const nach = (u) => { const c = new Chess(fens[0]); c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); return c.fen(); }; return (await bot.maiaZug({ elo, fens, legal, net, engine: adapter(eng), zufall, nach })).uci; } };
+  }
   if (kind === "bot") {
     const elo = Number(value), net = netFor(maiaNetFor(elo));
     return { async move({ fens, legal }) { const nach = (u) => { const c = new Chess(fens[0]); c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); return c.fen(); }; return (await maiaZug({ elo, fens, legal, net, engine: adapter(eng), zufall, nach })).uci; } };

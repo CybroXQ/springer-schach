@@ -18,9 +18,9 @@
     return table[table.length - 1][1];
   };
   // [rating, value] support points
-  const TAU = [[600, 3000], [1100, 900], [1500, 450], [1900, 260], [2000, 160], [2200, 70], [2500, 25], [2800, 10]]; // centipawns a move may give away
-  const MAX_LOSS = [[600, 900], [1100, 350], [1500, 220], [1900, 130], [2200, 60], [2500, 25]]; // never give away more
-  const DEPTH = [[600, 1], [1100, 2], [1500, 3], [1900, 6], [2000, 7], [2200, 9], [2500, 11], [2800, 14]];
+  const TAU = [[600, 3000], [1100, 400], [1500, 120], [1900, 60], [2200, 35], [2500, 15], [2800, 10]]; // centipawns a move may give away
+  const MAX_LOSS = [[600, 900], [1100, 180], [1500, 70], [1900, 40], [2200, 25], [2500, 15]]; // never give away more
+  const DEPTH = [[600, 1], [1100, 4], [1500, 8], [1900, 10], [2000, 10], [2200, 11], [2500, 13], [2800, 14]];
   const MOVETIME = [[1900, 500], [2500, 900], [2800, 1500]];
   const BLUNDER = [[600, 0.22], [800, 0.12], [1100, 0]]; // below the weakest network: extra random moves
 

@@ -14,7 +14,7 @@ const { Chess } = await import(pathToFileURL(tmp).href);
 fs.unlinkSync(tmp);
 const Aegis = require(path.join(web, "aegis.js"));
 const Maia = require(path.join(web, "maia.js"));
-const { maiaZug, maiaNetFor } = require(path.join(web, "maiabot.js"));
+const { maiaZug, maiaNetFor } = require(process.env.BOTFILE || path.join(web, "maiabot.js"));
 const [file, elo] = [process.argv[2], Number(process.argv[3])];
 const net = Maia.load(zlib.gunzipSync(fs.readFileSync(path.join(web, "maia", `maia-${maiaNetFor(elo)}.pb.gz`))));
 const eng = await Aegis.load(fs.readFileSync(path.join(web, "out", "aegis.wasm")), { hashMb: 16 });
