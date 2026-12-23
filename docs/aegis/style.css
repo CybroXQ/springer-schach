@@ -262,3 +262,16 @@ dialog button { margin: .2rem; }
   .werkzeugleiste button { flex: 1 1 auto; min-height: 44px; }
   .pal-knopf { min-height: 44px; }
 }
+
+/* move labels */
+.karte[class*='kl-'] { border-left-color: var(--kl); }
+.karte[class*='kl-'] .rang { background: var(--kl); color: #fff; }
+.kl-name { color: var(--kl); }
+.kl-brilliant { --kl: #12b5a5; }
+.kl-great { --kl: #3b82f6; }
+.kl-tricky { --kl: #a855f7; }
+.kl-best { --kl: #22a03f; }
+.kl-gut { --kl: #8bc34a; }
+.kl-ungenau { --kl: #eab308; }
+.kl-fehler { --kl: #f97316; }
+.kl-patzer { --kl: #dc2626; }

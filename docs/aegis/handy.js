@@ -8,10 +8,10 @@ import { figurAusSymbol, symbolAusFigur, figurName, FIGUREN_REIHENFOLGE, rochade
 import { analysiere, pruefe } from "./engine-adapter.js";
 import { baueBotAnsicht } from "./bot-ui.js";
 import { zeitVonIndex, zeitText } from "./bedenkzeit.js";
+import { KLASSEN, einstufen } from "./klassen.js";
 import { erzeugeRechner, installiereWasmAdapter } from "./wasm-adapter.js";
 
 const MODUS_TEXT = { schnell: 700, normal: 2500, gruendlich: 10000 };
-const PFEIL_FARBEN = ["green", "gelb", "orange"];
 
 const S = {
   chess: new Chess(),
@@ -40,7 +40,7 @@ let cg = null;
 function pfeile() {
   const e = S.ergebnis;
   if (!e || !e.kandidaten.length || S.edit) return [];
-  const liste = e.kandidaten.map((k) => ({ rang: k.rang, form: pfeil(k.zug_uci, PFEIL_FARBEN[k.rang - 1] || "orange") }));
+  const liste = e.kandidaten.map((k) => ({ rang: k.rang, form: pfeil(k.zug_uci, k.klasse + Math.min(3, k.rang)) })).reverse(); // best arrow drawn last = on top
   return (S.auswahl ? liste.filter((x) => x.rang === S.auswahl) : liste).map((x) => x.form);
 }
 
@@ -280,8 +280,8 @@ function karte(k) {
   el("span", { class: `rang rang-${k.rang}`, "aria-label": `Rang ${k.rang}` }, String(k.rang)),
   el("span", { class: "zug" }, sanAnzeige(k.san)),
   el("span", { class: "wert" }, k.bewertung_text),
-  el("span", { class: "worte" }, `${k.bewertung_symbol} ${k.bewertung_worte}`));
-  return el("li", { class: `karte karte-${k.rang}`, dataset: { rang: k.rang } },
+  el("span", { class: "worte" }, el("strong", { class: "kl-name" }, `${KLASSEN[k.klasse].name} ${KLASSEN[k.klasse].zeichen}`), ` · ${k.bewertung_worte}`));
+  return el("li", { class: `karte karte-${k.rang} kl-${k.klasse}${S.auswahl === k.rang ? " gewaehlt" : ""}`, dataset: { rang: k.rang } },
     kopf,
     el("p", { class: "begruendung" }, k.begruendung),
     el("details", { class: "variante" }, el("summary", {}, "Hauptvariante"), el("p", { class: "variante-text" }, k.variante_text)),
@@ -327,6 +327,8 @@ async function analysierenKlick() {
     if (S.analyseId !== id) return; // inzwischen verworfen (Stellung geändert)
     S.laeuft = false;
     S.ergebnis = erg;
+    einstufen(erg.stellung.fen, erg.kandidaten);
+    pruefeTricky(id, erg);
     $("#fortschritt-zeile").hidden = true;
     $("#btn-analysieren").disabled = false;
     renderErgebnis();
@@ -340,6 +342,26 @@ async function analysierenKlick() {
     meldungenZeigen($("#analyse-hinweise"), [{ schwere: "fehler", text: "Die Engine konnte nicht rechnen.", hinweis: String(e.message || e) }]);
     sag("Die Engine konnte nicht rechnen.", "fehler");
     rendere();
+  }
+}
+
+// "Tricky" needs Maia (which move would a human find?), so it is added after the arrows are already shown.
+async function pruefeTricky(id, erg) {
+  if (!erg.kandidaten.length) return;
+  const c = new Chess(S.startFen);
+  const fens = [c.fen()];
+  for (const u of S.zuege) {
+    if (ziehe(c, u)) fens.unshift(c.fen());
+  }
+  try {
+    const { menschChancen } = await import("./bot.js");
+    const mensch = await menschChancen(fens[0] === erg.stellung.fen ? fens : [erg.stellung.fen]);
+    if (S.analyseId !== id) return;
+    einstufen(erg.stellung.fen, erg.kandidaten, mensch);
+    renderErgebnis();
+    rendere();
+  } catch (e) {
+    console.warn("Maia-Bewertung nicht verfügbar:", e);
   }
 }
 

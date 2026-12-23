@@ -87,24 +87,31 @@ EXPORT("ae_go") int ae_go(int movetimeMs, int multipv, int depth) {
   const int want = std::clamp(multipv, 1, 10);
   eng->searcher.set_multipv(want);
 
-  std::vector<SearchInfo> lines(static_cast<size_t>(want));
-  std::vector<bool> have(static_cast<size_t>(want), false);
+  // Latest line per first move. When time runs out in the middle of a depth, the lines of the new depth are
+  // completed with those of the previous one, without showing the same move twice.
+  std::vector<SearchInfo> lines;
   eng->searcher.arm();
   const Position root = eng->pos;
   const SearchResult r = eng->searcher.search(root, lim, [&](const SearchInfo& si) {
-    const int i = si.multipv - 1;
-    if (i < 0 || i >= want || si.lowerbound || si.upperbound || si.pv.empty()) return;
-    lines[static_cast<size_t>(i)] = si;
-    have[static_cast<size_t>(i)] = true;
+    if (si.lowerbound || si.upperbound || si.pv.empty()) return;
+    for (SearchInfo& old : lines)
+      if (old.pv[0] == si.pv[0]) {
+        old = si;
+        return;
+      }
+    lines.push_back(si);
   });
+  std::stable_sort(lines.begin(), lines.end(), [](const SearchInfo& a, const SearchInfo& b) {
+    return a.depth != b.depth ? a.depth > b.depth : a.multipv < b.multipv;
+  });
+  if (lines.size() > static_cast<size_t>(want)) lines.resize(static_cast<size_t>(want));
 
   std::ostringstream out;
   out << "{\"depth\":" << r.depth << ",\"nodes\":" << r.nodes << ",\"ms\":" << r.timeMs << ",\"lines\":[";
   bool first = true;
-  for (int i = 0; i < want; ++i) {
-    if (!have[static_cast<size_t>(i)]) continue;
-    const SearchInfo& si = lines[static_cast<size_t>(i)];
-    out << (first ? "" : ",") << "{\"multipv\":" << si.multipv << ",\"depth\":" << si.depth
+  for (size_t i = 0; i < lines.size(); ++i) {
+    const SearchInfo& si = lines[i];
+    out << (first ? "" : ",") << "{\"multipv\":" << i + 1 << ",\"depth\":" << si.depth
         << ",\"score\":" << score_json(si.score) << ",\"pv\":[";
     Position p = root;
     for (size_t k = 0; k < si.pv.size(); ++k) {

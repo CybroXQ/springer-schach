@@ -6,6 +6,7 @@ import { Chessground } from "./vendor/chessground/chessground.min.js";
 import { Chess } from "./vendor/chess.js/chess.js";
 
 export { Chess, Chessground };
+import { KLASSEN } from "./klassen.js";
 
 /** Gemeinsamer Zustand; wird von app.js befüllt. */
 export const Z = {
@@ -23,6 +24,8 @@ export const BRUSHES = {
   drohung: { key: "drohung", color: "#c0392b", opacity: 0.5, lineWidth: 9 },
   besser: { key: "besser", color: "#1565c0", opacity: 0.9, lineWidth: 11 },
 };
+
+for (const [k, v] of Object.entries(KLASSEN)) [14, 10, 7].forEach((breite, i) => (BRUSHES[k + (i + 1)] = { key: k + (i + 1), color: v.farbe, opacity: 0.92, lineWidth: breite }));
 
 /** Kurzform für Elemente: el("button", {class:"x", onclick: f}, "Text", kind). */
 export function el(tag, eig = {}, ...kinder) {

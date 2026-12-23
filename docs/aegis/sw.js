@@ -1,4 +1,4 @@
-const CACHE = "aegis-ccd2775cbfd2";
+const CACHE = "aegis-d900b180be95";
 const DATEIEN = [
 "./",
 "./LICENSE",
@@ -21,6 +21,7 @@ const DATEIEN = [
 "./icon-192.png",
 "./icon-512.png",
 "./index.html",
+"./klassen.js",
 "./maia.js",
 "./maia/LIESMICH.txt",
 "./maia/maia-1100.pb.gz",

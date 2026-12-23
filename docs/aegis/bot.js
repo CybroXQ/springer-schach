@@ -26,6 +26,22 @@ function ladeNetz(stufe) {
   return nets.get(stufe);
 }
 
+/** How likely a 1500 player is to play each legal move (Maia); fens: current position first, then older ones. */
+export async function menschChancen(fens) {
+  const legal = new Chess(fens[0]).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
+  const net = await ladeNetz(1500);
+  return new Map(net.policy(mitVerlauf(fens), legal, 1).map((m) => [m.uci, m.p]));
+}
+
+// The networks expect the last 8 positions. A set-up position has none, so the oldest one is repeated (as lc0 does);
+// a game from the usual start stays as it is.
+function mitVerlauf(fens) {
+  const liste = fens.slice(0, 8);
+  const aelteste = liste[liste.length - 1];
+  if (aelteste.split(" ")[0] !== new Chess().fen().split(" ")[0]) while (liste.length < 8) liste.push(aelteste);
+  return liste;
+}
+
 export async function botZug({ fen, verlauf_uci = [], elo, engine, zufall = Math.random }) {
   const spiel = new Chess();
   let fens = [spiel.fen()];
@@ -37,7 +53,7 @@ export async function botZug({ fen, verlauf_uci = [], elo, engine, zufall = Math
   const legal = new Chess(fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
   const net = await ladeNetz(self.MaiaBot.maiaNetFor(elo));
   await new Promise((weiter) => setTimeout(weiter, 30)); // let the page paint "thinking" before the network runs
-  const wahl = await self.MaiaBot.maiaZug({ elo, fens: fens.slice(0, 8), legal, net, engine, zufall });
+  const wahl = await self.MaiaBot.maiaZug({ elo, fens: mitVerlauf(fens), legal, net, engine, zufall });
   // what each of the two wanted, in German notation, for the status line
   const name = (uci) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san.replace(/[NBRQ]/g, (c) => ({ N: "S", B: "L", R: "T", Q: "D" })[c]);
   const rat = !wahl.maia ? "" : wahl.maia === wahl.aegis && wahl.uci === wahl.maia ? "Maia und Aegis waren sich einig" : `Maia wollte ${name(wahl.maia)}, Aegis ${name(wahl.aegis)}`;
