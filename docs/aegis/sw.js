@@ -1,4 +1,4 @@
-const CACHE = "aegis-d900b180be95";
+const CACHE = "aegis-c1db82225fb8";
 const DATEIEN = [
 "./",
 "./LICENSE",

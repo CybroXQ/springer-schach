@@ -35,7 +35,7 @@ for (const pos of JSON.parse(fs.readFileSync(file, "utf8"))) {
   const legal = game.moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ""));
   if (legal.length < 2) continue;
   eng.newGame();
-  hit += (await maiaZug({ elo, fens: fens.slice(0, 8), legal, net, engine, zufall: () => 0 })).uci === pos.human ? 1 : 0;
+  hit += (await maiaZug({ elo, fens: fens.slice(0, 8), legal, net, engine, zufall: () => 0, nach: (u) => { const c = new Chess(game.fen()); c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); return c.fen(); } })).uci === pos.human ? 1 : 0;
   n++;
 }
 console.log(`bot:${elo} n=${n} match=${((100 * hit) / n).toFixed(1)}%`);

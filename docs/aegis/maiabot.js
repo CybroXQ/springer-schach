@@ -3,7 +3,8 @@
 // Aegis' opinion counts.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //   maiaNetFor(elo)                      -> which network file the level uses (1100 .. 1900)
-//   await maiaZug({elo, fens, legal, net, engine, zufall}) -> {uci, grund, maia, aegis}
+//   await maiaZug({elo, fens, legal, net, engine, zufall, nach}) -> {uci, grund, maia, aegis}
+//   nach(uci) returns the FEN after that move
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MaiaBot = factory();
@@ -18,8 +19,9 @@
   };
   // [rating, value] support points
   const TAU = [[600, 3000], [1100, 900], [1500, 450], [1900, 260], [2000, 160], [2200, 70], [2500, 25], [2800, 10]]; // centipawns a move may give away
-  const DEPTH = [[600, 1], [1100, 2], [1500, 3], [1900, 4], [2000, 6], [2200, 8], [2500, 11], [2800, 14]];
-  const MOVETIME = [[1900, 150], [2500, 900], [2800, 1500]];
+  const MAX_LOSS = [[600, 900], [1100, 350], [1500, 220], [1900, 130], [2200, 60], [2500, 25]]; // never give away more
+  const DEPTH = [[600, 1], [1100, 2], [1500, 3], [1900, 6], [2000, 7], [2200, 9], [2500, 11], [2800, 14]];
+  const MOVETIME = [[1900, 500], [2500, 900], [2800, 1500]];
   const BLUNDER = [[600, 0.22], [800, 0.12], [1100, 0]]; // below the weakest network: extra random moves
 
   const maiaNetFor = (elo) => Math.max(1100, Math.min(1900, Math.round(elo / 100) * 100));
@@ -33,23 +35,34 @@
     return items[items.length - 1];
   }
 
-  async function maiaZug({ elo, fens, legal, net, engine, zufall = Math.random }) {
+  async function maiaZug({ elo, fens, legal, net, engine, zufall = Math.random, nach }) {
     if (legal.length === 1) return { uci: legal[0], grund: "einziger" };
     if (elo < 1100 && zufall() < lerp(BLUNDER, elo)) return { uci: legal[Math.floor(zufall() * legal.length)], grund: "patzer" };
     const human = net.policy(fens, legal);
     const lines = await engine.analysiere({ fen: fens[0], multipv: 10, movetimeMs: Math.round(lerp(MOVETIME, elo)), tiefe: Math.round(lerp(DEPTH, elo)) });
     const value = (l) => (l.mate !== undefined ? (l.mate > 0 ? 10000 - l.mate : -10000 - l.mate) : l.cp);
     const known = new Map(lines.map((l) => [l.uci, value(l)]));
-    const best = Math.max(...known.values());
-    const worst = Math.min(...known.values());
     const wishes = { maia: human[0].uci, aegis: lines[0].uci };
-    if (best > 9000 && elo >= 1500) return { uci: lines[0].uci, grund: "matt", ...wishes };
+    if (known.get(lines[0].uci) > 9000 && elo >= 1100) return { uci: lines[0].uci, grund: "matt", ...wishes };
+    // Every candidate must have a real score: moves outside Aegis' list are searched one by one. A move the
+    // engine never looked at (a queen given away) must not pass as harmless.
+    const candidates = human.slice(0, 8);
+    if (!candidates.some((m) => m.uci === lines[0].uci)) candidates.push(human.find((m) => m.uci === lines[0].uci) || { uci: lines[0].uci, p: 0 });
+    for (const m of candidates) {
+      if (known.has(m.uci)) continue;
+      const reply = await engine.analysiere({ fen: nach(m.uci), multipv: 1, movetimeMs: 250, tiefe: Math.max(1, Math.round(lerp(DEPTH, elo)) - 1) });
+      known.set(m.uci, reply.length ? -value(reply[0]) : 0); // no reply: stalemate (a mate would be in the list)
+    }
+    const best = Math.max(...candidates.map((m) => known.get(m.uci)));
     const tau = lerp(TAU, elo);
-    // compromise: how human (log probability) minus how much the move gives away (centipawn loss / tau)
-    const scored = human.map((m) => {
-      const loss = Math.min(1000, best - (known.has(m.uci) ? known.get(m.uci) : worst - 100));
-      return { uci: m.uci, score: Math.log(m.p + 1e-6) - loss / tau };
-    }).sort((a, b) => b.score - a.score);
+    const limit = lerp(MAX_LOSS, elo);
+    // compromise: how human (log probability) minus how much the move gives away (centipawn loss / tau);
+    // moves that give away more than the level allows are out
+    const scored = candidates
+      .map((m) => ({ uci: m.uci, loss: best - known.get(m.uci), p: m.p }))
+      .filter((m) => m.loss <= limit)
+      .map((m) => ({ uci: m.uci, score: Math.log(m.p + 1e-6) - Math.min(1000, m.loss) / tau }))
+      .sort((a, b) => b.score - a.score);
     let uci = scored[0].uci;
     if (elo <= 1900) {
       // below the top levels a little variety, more in the first moves

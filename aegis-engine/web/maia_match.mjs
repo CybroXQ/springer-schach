@@ -86,7 +86,7 @@ async function player(spec) {
   }
   if (kind === "bot") {
     const elo = Number(value), net = netFor(maiaNetFor(elo));
-    return { async move({ fens, legal }) { return (await maiaZug({ elo, fens, legal, net, engine: adapter(eng), zufall })).uci; } };
+    return { async move({ fens, legal }) { const nach = (u) => { const c = new Chess(fens[0]); c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); return c.fen(); }; return (await maiaZug({ elo, fens, legal, net, engine: adapter(eng), zufall, nach })).uci; } };
   }
   if (kind === "old") {
     return { async move({ fens, history }) { return (await botZug({ fen: fens[0], verlauf_uci: history, elo: Number(value), engine: adapter(eng), zufall, buch: { baender: {} }, ausgangsfen: "other" })).uci; } };
