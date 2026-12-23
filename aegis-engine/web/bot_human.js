@@ -38,5 +38,8 @@ export async function botZug({ fen, verlauf_uci = [], elo, engine, zufall = Math
   const net = await ladeNetz(self.MaiaBot.maiaNetFor(elo));
   await new Promise((weiter) => setTimeout(weiter, 30)); // let the page paint "thinking" before the network runs
   const wahl = await self.MaiaBot.maiaZug({ elo, fens: fens.slice(0, 8), legal, net, engine, zufall });
-  return { uci: wahl.uci, quelle: "engine", info: { elo, grund: wahl.grund } };
+  // what each of the two wanted, in German notation, for the status line
+  const name = (uci) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san.replace(/[NBRQ]/g, (c) => ({ N: "S", B: "L", R: "T", Q: "D" })[c]);
+  const rat = !wahl.maia ? "" : wahl.maia === wahl.aegis && wahl.uci === wahl.maia ? "Maia und Aegis waren sich einig" : `Maia wollte ${name(wahl.maia)}, Aegis ${name(wahl.aegis)}`;
+  return { uci: wahl.uci, quelle: "engine", info: { elo, grund: wahl.grund, rat } };
 }

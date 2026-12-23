@@ -63,7 +63,7 @@ export async function baueBotAnsicht(wurzel, { engine, beiStatus = () => {}, bei
   leeren(wurzel);
   wurzel.classList.add("bot-ansicht");
   ui.einstellung = el("section", { class: "kasten bot-einstellung", "aria-label": "Einstellungen der Partie" },
-    el("h2", {}, "Gegen den Bot spielen"),
+    el("h2", {}, "Gegen Maia spielen"),
     el("div", { class: "zeile" },
       el("label", { for: "bot-elo" }, "Stärke des Bots: "),
       ui.eloAnzeige = el("output", { id: "bot-elo-anzeige", for: "bot-elo" }, `${G.elo} Elo`)),
@@ -194,7 +194,7 @@ export async function baueBotAnsicht(wurzel, { engine, beiStatus = () => {}, bei
     G.denkt = false;
     if (!pruefeEnde()) {
       rendere();
-      sagStatus(`Der Bot hat ${sanAnzeige(zug.san)} gespielt. Du bist am Zug.`);
+      sagStatus(`Maia hat ${sanAnzeige(zug.san)} gespielt${antwort.info?.rat ? ` (${antwort.info.rat})` : ""}. Du bist am Zug.`);
     }
   }
 

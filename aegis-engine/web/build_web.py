@@ -60,6 +60,10 @@ for net in sorted((HERE / "maia").glob("maia-*.pb.gz")):
 
 edit("index.html", "<title>Schach-Analyse am Handy</title>", '<title>Aegis Schach</title>\n  <meta name="apple-mobile-web-app-title" content="Aegis">')
 edit("index.html", "<h1>Schach-Analyse</h1>", "<h1>Aegis Schach</h1>")
+edit("index.html", ">Gegen den Bot</button>", ">Gegen Maia</button>")
+edit("bot-ui.js", 'el("h2", {}, "Gegen den Bot spielen")', 'el("h2", {}, "Gegen Maia spielen")')
+edit("bot-ui.js", "sagStatus(`Der Bot hat ${sanAnzeige(zug.san)} gespielt. Du bist am Zug.`);",
+     "sagStatus(`Maia hat ${sanAnzeige(zug.san)} gespielt${antwort.info?.rat ? ` (${antwort.info.rat})` : \"\"}. Du bist am Zug.`);")
 start = (out / "index.html").read_text(encoding="utf-8")
 a, b = start.index('  <meta name="claude:search"'), start.index('  <link rel="icon"')
 (out / "index.html").write_bytes((start[:a] + start[b:]).encode("utf-8"))
