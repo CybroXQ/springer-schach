@@ -1,0 +1,14 @@
+/* Agent 8 – Gegen den Bot spielen (Desktop-App und Handy-Seite). Nutzt die Variablen aus style.css. */
+/* ---- Gegen den Bot spielen (Agent 8; Desktop und Handy-Seite) ---- */
+.bot-ansicht { display: flex; flex-direction: column; gap: .8rem; max-width: 640px; margin: 0 auto; width: 100%; min-width: 0; }
+.bot-ansicht h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.bot-ansicht input[type=range] { width: 100%; min-height: 2.4rem; }
+.bot-brett-huelle { width: min(100%, calc(100vh - 360px)); min-width: 260px; aspect-ratio: 1 / 1; margin: 0 auto; position: relative; }
+.bot-brett-huelle .brett { width: 100%; height: 100%; aspect-ratio: auto; }
+.bot-status { min-height: 1.5em; margin: 0; font-weight: 600; }
+.bot-knoepfe { flex-wrap: wrap; }
+.bot-knoepfe button, .bot-ende button, .bot-einstellung button { min-height: 2.75rem; padding: .5rem 1rem; }
+.bot-ergebnis { font-size: 1.15rem; font-weight: 700; margin: 0 0 .5rem; }
+.bot-ende textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+.bot-farbe .radio { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.4rem; margin-right: .8rem; }
+#navigation button:disabled { opacity: .45; cursor: not-allowed; }

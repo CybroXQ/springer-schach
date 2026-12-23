@@ -1,0 +1,72 @@
+"""Assembles the installable phone app of Aegis from the existing Springer phone page.
+
+    python web/build_web.py <docs folder of the Springer page>
+
+Writes <docs>/aegis/: the same interface, with the Aegis engine (web/out/aegis.wasm) behind it. The old page is not changed.
+"""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+docs = Path(sys.argv[1]).resolve()
+out = docs / "aegis"
+SKIP = {"springer.js", "springer.wasm", "springer_simd.wasm", "sw.js", "LIESMICH.txt", "icon-192.png", "icon-512.png", ".nojekyll"}
+
+if out.exists():
+    shutil.rmtree(out)
+out.mkdir()
+for src in docs.rglob("*"):
+    rel = src.relative_to(docs)
+    if src.is_file() and rel.parts[0] != "aegis" and src.name not in SKIP:
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, out / rel)
+
+
+def edit(name, old, new, count=1):
+    path = out / name
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != count:
+        sys.exit(f"{name}: expected {count} x {old!r}, found {text.count(old)}")
+    path.write_bytes(text.replace(old, new).encode("utf-8"))
+
+
+shutil.copyfile(HERE / "aegis.js", out / "aegis.js")
+shutil.copyfile(HERE / "out" / "aegis.wasm", out / "aegis.wasm")
+for name in ("icon-192.png", "icon-512.png"):
+    shutil.copyfile(HERE / "icons" / name, out / name)
+
+edit("engine-worker.js", 'importScripts("springer.js");', 'importScripts("aegis.js");')
+edit("engine-worker.js", "self.Springer.load", "self.Aegis.load", 2)
+edit("engine-worker.js", "Agent 8 – Web-Worker der Handy-Seite: lädt Springer", "Web-Worker der Handy-Seite: lädt Aegis")
+edit("wasm-adapter.js", 'new URL("springer.wasm", this.basis)', 'new URL("aegis.wasm", this.basis)')
+edit("wasm-adapter.js", 'wasmSimd: new URL("springer_simd.wasm", this.basis).href,', 'wasmSimd: "",')
+edit("wasm-adapter.js", '{ name: "springer" }', '{ name: "aegis" }')
+edit("wasm-adapter.js", '"Springer (WebAssembly im Browser)"', '"Aegis (WebAssembly im Browser)"')
+edit("handy.js", "Engine: Springer (WebAssembly", "Engine: Aegis (WebAssembly")
+edit("handy.js", '${info.simd ? ", SIMD" : ""}', "")
+edit("bot-ui.js", "Springer-Bot (≈", "Aegis-Bot (≈")
+
+edit("index.html", "<title>Schach-Analyse am Handy</title>", '<title>Aegis Schach</title>\n  <meta name="apple-mobile-web-app-title" content="Aegis">')
+edit("index.html", "<h1>Schach-Analyse</h1>", "<h1>Aegis Schach</h1>")
+start = (out / "index.html").read_text(encoding="utf-8")
+a, b = start.index('  <meta name="claude:search"'), start.index('  <link rel="icon"')
+(out / "index.html").write_bytes((start[:a] + start[b:]).encode("utf-8"))
+edit("index.html", "Engine „Springer“ (eigene Schachengine, als WebAssembly): GPL-3.0-or-later.",
+     "Engine „Aegis“ (eigene Schachengine in C++, als WebAssembly): GPL-3.0-or-later.</li>\n      <li>Die Elo-Stufen des Bots wurden für die Engine „Springer“ eingestellt und sind für Aegis nicht nachgemessen.")
+edit("index.html", "Die Engine „Springer“ läuft", "Die Engine „Aegis“ läuft")
+edit("manifest.webmanifest", '"name":"Schach-Analyse","short_name":"Schach"', '"name":"Aegis Schach","short_name":"Aegis"')
+
+files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+digest = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:12]
+listed = ",\n".join(f'"./{f}"' for f in ["", *files])
+# Own cache prefix: the Springer page next door deletes only "schach-*" caches, this one only "aegis-*".
+(out / "sw.js").write_bytes(f"""const CACHE = "aegis-{digest}";
+const DATEIEN = [
+{listed}];
+self.addEventListener("install", (e) => {{ e.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting())); }});
+self.addEventListener("activate", (e) => {{ e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("aegis-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); }});
+self.addEventListener("fetch", (e) => {{ if (e.request.method !== "GET") return; e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, {{ ignoreSearch: true }})).then((t) => t || fetch(e.request))); }});
+""".encode("utf-8"))
+print(f"{len(files) + 1} files written to {out}, cache aegis-{digest}")

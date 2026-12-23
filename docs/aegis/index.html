@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  Schach-Analyse am Handy – eigenständige Seite ohne Server und ohne Laptop (Agent 8, Phase G).
+  Die Engine „Aegis“ läuft als WebAssembly in einem Web-Worker im Browser. Alles liegt lokal im Ordner (relative Pfade),
+  keine externen Ressourcen. Gebaut wird der Auslieferungsordner mit:  python scripts/handy_bauen.py  (→ dist/handy/).
+  Kein Inline-Skript; die CSP erlaubt nur eigene Skripte und WebAssembly.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Aegis Schach</title>
+  <meta name="apple-mobile-web-app-title" content="Aegis">
+  <link rel="icon" href="./symbol.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./vendor/chessground/assets/chessground.base.css">
+  <link rel="stylesheet" href="./vendor/chessground/assets/chessground.brown.css">
+  <link rel="stylesheet" href="./vendor/chessground/assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./bot.css">
+  <link rel="stylesheet" href="handy.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1b1c1e">
+  <script src="app-start.js" defer></script>
+</head>
+<body class="handy">
+  <header id="kopfleiste">
+    <h1>Aegis Schach</h1>
+    <nav id="navigation" aria-label="Bereiche">
+      <button type="button" data-bereich="analyse" aria-current="page">Analysieren</button>
+      <button type="button" data-bereich="bot">Gegen den Bot</button>
+    </nav>
+  </header>
+
+  <main id="hauptinhalt" tabindex="-1">
+    <section id="analyse-bereich" data-bereich="analyse" aria-label="Stellung analysieren">
+      <div id="analyse-brettspalte">
+        <div class="brett-reihe">
+          <div id="bewertungsleiste" role="img" aria-label="Bewertungsleiste: keine Analyse">
+            <div class="bl-weiss"></div>
+            <span class="bl-text"></span>
+          </div>
+          <div id="analyse-brett" class="brett" role="group" aria-label="Schachbrett"></div>
+        </div>
+        <div id="brett-werkzeuge" class="werkzeugleiste">
+          <button type="button" id="btn-grundstellung" title="Grundstellung (Reset)">Grundstellung</button>
+          <button type="button" id="btn-leeren" title="Alle Figuren vom Brett nehmen">Brett leeren</button>
+          <button type="button" id="btn-aufstellen" aria-pressed="false" title="Figuren selbst aufstellen">✎ Aufstellen</button>
+          <button type="button" id="btn-zurueck" title="Letzten Zug zurücknehmen">↶ Zurück</button>
+          <button type="button" id="btn-drehen" title="Brett drehen">⟳ Drehen</button>
+        </div>
+        <div id="aufstell-leiste" class="kasten" hidden>
+          <div id="palette" role="toolbar" aria-label="Figurenleiste"></div>
+          <div class="zeile">
+            <button type="button" id="btn-seite" title="Wer ist am Zug?">Am Zug: Weiß</button>
+          </div>
+          <div id="rochade-leiste" class="zeile" role="group" aria-label="Rochaderechte">
+            <button type="button" class="recht" data-recht="K" aria-pressed="true">Weiß kurz</button>
+            <button type="button" class="recht" data-recht="Q" aria-pressed="true">Weiß lang</button>
+            <button type="button" class="recht" data-recht="k" aria-pressed="true">Schwarz kurz</button>
+            <button type="button" class="recht" data-recht="q" aria-pressed="true">Schwarz lang</button>
+          </div>
+          <p class="leise">Figur wählen, dann Felder antippen. Figuren lassen sich ziehen; aus dem Brett ziehen löscht sie. Danach „Analysieren“. Rochaderechte gelten nur, wenn König und Turm auf ihren Feldern stehen.</p>
+        </div>
+        <p id="zugliste" class="zugliste" aria-label="Gespielte Züge"></p>
+        <p id="analyse-fen" class="fen" aria-label="Aktuelle Stellung als FEN"></p>
+      </div>
+
+      <div id="analyse-seite">
+        <div id="analyse-steuerung">
+          <div class="zeile">
+            <label for="modus">Modus</label>
+            <select id="modus">
+              <option value="schnell">Schnell (≈ 0,7 s)</option>
+              <option value="normal" selected>Normal (≈ 2,5 s)</option>
+              <option value="gruendlich">Gründlich (≈ 10 s)</option>
+              <option value="eigen">Eigene Zeit …</option>
+            </select>
+            <label for="zeit-eingabe" id="zeit-label" hidden>Bedenkzeit</label>
+            <input id="zeit-eingabe" type="range" min="0" max="6" step="1" value="3" hidden aria-valuetext="1 s">
+            <output id="zeit-anzeige" for="zeit-eingabe" hidden>1 s</output>
+          </div>
+          <div class="zeile">
+            <button type="button" id="btn-analysieren" class="haupt">Analysieren</button>
+          </div>
+          <div id="fortschritt-zeile" hidden>
+            <progress id="fortschritt" max="100" aria-label="Die Engine rechnet"></progress>
+            <span id="fortschritt-text"></span>
+          </div>
+        </div>
+        <div id="gesamtbewertung" aria-live="polite"></div>
+        <ol id="kandidaten" aria-label="Die drei besten Züge"></ol>
+        <div id="analyse-hinweise" role="status"></div>
+      </div>
+    </section>
+
+    <section id="bot-bereich" data-bereich="bot" aria-label="Gegen den Bot spielen" hidden></section>
+  </main>
+
+  <footer id="status-zeile">
+    <span id="status-engine" role="status">Engine lädt …</span>
+    <span id="status-meldung" role="status" aria-live="polite"></span>
+    <span id="status-fair">Nur für beendete Partien, Puzzles und Training – nicht in laufenden Partien gegen andere Menschen (Fair Play, FIDE Art. 11.3).</span>
+  </footer>
+
+  <details id="lizenzen" class="kasten">
+    <summary>Lizenzen und Danksagungen</summary>
+    <p>Diese Seite steht unter der <strong>GPL-3.0-or-later</strong> (<a href="LICENSE">Lizenztext</a>); der vollständige Quelltext liegt im Projektordner „schach-analyse“, aus dem diese Seite gebaut wurde.</p>
+    <ul>
+      <li>Engine „Aegis“ (eigene Schachengine in C++, als WebAssembly): GPL-3.0-or-later.</li>
+      <li>Die Elo-Stufen des Bots wurden für die Engine „Springer“ eingestellt und sind für Aegis nicht nachgemessen.</li>
+      <li>chessground 10.5.0 (Brettanzeige): GPL-3.0-or-later – <a href="vendor/chessground/LICENSE">Lizenz</a>.</li>
+      <li>chess.js 1.4.0 (Zugregeln): BSD-2-Clause – <a href="vendor/chess.js/LICENSE">Lizenz</a>.</li>
+      <li>Figurensatz „cburnett“ von Colin M. L. Burnett: GPL-2.0-or-later.</li>
+      <li>Eröffnungsdaten des Bots: lichess-org/chess-openings, CC0.</li>
+    </ul>
+    <p>Es werden keine fremden Server kontaktiert; alles läuft auf diesem Gerät.</p>
+  </details>
+
+  <dialog id="promotion-dialog" aria-label="Umwandlung wählen">
+    <form method="dialog">
+      <p>Umwandlung in:</p>
+      <button type="submit" value="q">Dame</button>
+      <button type="submit" value="r">Turm</button>
+      <button type="submit" value="b">Läufer</button>
+      <button type="submit" value="n">Springer</button>
+      <button type="submit" value="abbruch" class="sekundaer">Abbrechen</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="handy.js"></script>
+</body>
+</html>

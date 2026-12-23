@@ -45,3 +45,7 @@ To update the published app, copy everything from `dist/handy/` into `docs/` **e
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md). There is no warranty.
+
+## Second app: Aegis
+
+The same interface with the Aegis engine (C++, WebAssembly): open `/aegis/` on the GitHub Pages address and add it to the Home Screen the same way. Source: `aegis-engine/`.
