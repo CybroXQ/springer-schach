@@ -75,12 +75,12 @@ edit("manifest.webmanifest", '"name":"Schach-Analyse","short_name":"Schach"', '"
 # analysis: label every suggested move and draw the arrows in the label's colour, size by rank
 shutil.copyfile(HERE / "klassen.js", out / "klassen.js")
 edit("gemeinsam.js", 'export { Chess, Chessground };', 'export { Chess, Chessground };\nimport { KLASSEN } from "./klassen.js";')
-edit("gemeinsam.js", '/** Kurzform für Elemente:', 'for (const [k, v] of Object.entries(KLASSEN)) [14, 10, 7].forEach((breite, i) => (BRUSHES[k + (i + 1)] = { key: k + (i + 1), color: v.farbe, opacity: 0.92, lineWidth: breite }));\n\n/** Kurzform für Elemente:')
+edit("gemeinsam.js", '/** Kurzform für Elemente:', 'for (const [k, v] of Object.entries(KLASSEN)) [14, 10, 7].forEach((breite, i) => (BRUSHES[k + (i + 1)] = { key: k + (i + 1), color: v.farben?.[i] || v.farbe, opacity: 0.92, lineWidth: breite }));\n\n/** Kurzform für Elemente:')
 edit("handy.js", 'import { zeitVonIndex, zeitText } from "./bedenkzeit.js";', 'import { zeitVonIndex, zeitText } from "./bedenkzeit.js";\nimport { KLASSEN, einstufen } from "./klassen.js";')
 edit("handy.js", 'form: pfeil(k.zug_uci, PFEIL_FARBEN[k.rang - 1] || "orange") }));', 'form: pfeil(k.zug_uci, k.klasse + Math.min(3, k.rang)) })).reverse(); // best arrow drawn last = on top')
 edit("handy.js", 'const PFEIL_FARBEN = ["green", "gelb", "orange"];\n', '')
 edit("handy.js", 'return el("li", { class: `karte karte-${k.rang}`,', 'return el("li", { class: `karte karte-${k.rang} kl-${k.klasse}${S.auswahl === k.rang ? " gewaehlt" : ""}`,')
-edit("handy.js", 'el("span", { class: "worte" }, `${k.bewertung_symbol} ${k.bewertung_worte}`));', 'el("span", { class: "worte" }, el("strong", { class: "kl-name" }, `${KLASSEN[k.klasse].name} ${KLASSEN[k.klasse].zeichen}`), ` · ${k.bewertung_worte}`));')
+edit("handy.js", 'el("span", { class: "worte" }, `${k.bewertung_symbol} ${k.bewertung_worte}`));', 'el("span", { class: "worte" }, el("strong", { class: "kl-name" }, k.klasse === "best" && k.rang > 1 ? "Auch gut ✓" : `${KLASSEN[k.klasse].name} ${KLASSEN[k.klasse].zeichen}`), ` · ${k.bewertung_worte}`));')
 edit("handy.js", '    S.ergebnis = erg;\n', '    S.ergebnis = erg;\n    einstufen(erg.stellung.fen, erg.kandidaten);\n    pruefeTricky(id, erg);\n')
 edit("handy.js", '/* ---------------------------------------------------------------- Start */', """// "Tricky" needs Maia (which move would a human find?), so it is added after the arrows are already shown.
 async function pruefeTricky(id, erg) {
@@ -107,6 +107,11 @@ css = (out / "style.css").read_text(encoding="utf-8")
 css += "\n/* move labels */\n.karte[class*='kl-'] { border-left-color: var(--kl); }\n.karte[class*='kl-'] .rang { background: var(--kl); color: #fff; }\n.kl-name { color: var(--kl); }\n"
 colours = dict(__import__("re").findall(r'(\w+): \{ name: "[^"]+", zeichen: "[^"]+", farbe: "(#\w+)"', (HERE / "klassen.js").read_text(encoding="utf-8")))
 css += "".join(f".kl-{k} {{ --kl: {v}; }}\n" for k, v in colours.items())
+# green moves: the card's stripe and number have the same shade as its arrow
+for k, shades in __import__("re").findall(r'(\w+): \{[^}]*farben: \[([^\]]+)\]', (HERE / "klassen.js").read_text(encoding="utf-8")):
+    for rang, shade in enumerate(__import__("re").findall(r"#\w+", shades), 1):
+        text = "#fff" if rang == 1 else "#111"
+        css += f".karte.karte-{rang}.kl-{k} {{ border-left-color: {shade}; }}\n.karte.karte-{rang}.kl-{k} .rang {{ background: {shade}; color: {text}; }}\n"
 (out / "style.css").write_bytes(css.encode("utf-8"))
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 digest = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:12]

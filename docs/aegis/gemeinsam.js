@@ -25,7 +25,7 @@ export const BRUSHES = {
   besser: { key: "besser", color: "#1565c0", opacity: 0.9, lineWidth: 11 },
 };
 
-for (const [k, v] of Object.entries(KLASSEN)) [14, 10, 7].forEach((breite, i) => (BRUSHES[k + (i + 1)] = { key: k + (i + 1), color: v.farbe, opacity: 0.92, lineWidth: breite }));
+for (const [k, v] of Object.entries(KLASSEN)) [14, 10, 7].forEach((breite, i) => (BRUSHES[k + (i + 1)] = { key: k + (i + 1), color: v.farben?.[i] || v.farbe, opacity: 0.92, lineWidth: breite }));
 
 /** Kurzform für Elemente: el("button", {class:"x", onclick: f}, "Text", kind). */
 export function el(tag, eig = {}, ...kinder) {

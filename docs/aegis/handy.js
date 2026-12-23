@@ -280,7 +280,7 @@ function karte(k) {
   el("span", { class: `rang rang-${k.rang}`, "aria-label": `Rang ${k.rang}` }, String(k.rang)),
   el("span", { class: "zug" }, sanAnzeige(k.san)),
   el("span", { class: "wert" }, k.bewertung_text),
-  el("span", { class: "worte" }, el("strong", { class: "kl-name" }, `${KLASSEN[k.klasse].name} ${KLASSEN[k.klasse].zeichen}`), ` · ${k.bewertung_worte}`));
+  el("span", { class: "worte" }, el("strong", { class: "kl-name" }, k.klasse === "best" && k.rang > 1 ? "Auch gut ✓" : `${KLASSEN[k.klasse].name} ${KLASSEN[k.klasse].zeichen}`), ` · ${k.bewertung_worte}`));
   return el("li", { class: `karte karte-${k.rang} kl-${k.klasse}${S.auswahl === k.rang ? " gewaehlt" : ""}`, dataset: { rang: k.rang } },
     kopf,
     el("p", { class: "begruendung" }, k.begruendung),

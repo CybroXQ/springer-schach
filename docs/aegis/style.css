@@ -275,3 +275,15 @@ dialog button { margin: .2rem; }
 .kl-ungenau { --kl: #eab308; }
 .kl-fehler { --kl: #f97316; }
 .kl-patzer { --kl: #dc2626; }
+.karte.karte-1.kl-best { border-left-color: #0a5c1c; }
+.karte.karte-1.kl-best .rang { background: #0a5c1c; color: #fff; }
+.karte.karte-2.kl-best { border-left-color: #2fae4a; }
+.karte.karte-2.kl-best .rang { background: #2fae4a; color: #111; }
+.karte.karte-3.kl-best { border-left-color: #86dc93; }
+.karte.karte-3.kl-best .rang { background: #86dc93; color: #111; }
+.karte.karte-1.kl-gut { border-left-color: #5d9a2c; }
+.karte.karte-1.kl-gut .rang { background: #5d9a2c; color: #fff; }
+.karte.karte-2.kl-gut { border-left-color: #98cc55; }
+.karte.karte-2.kl-gut .rang { background: #98cc55; color: #111; }
+.karte.karte-3.kl-gut { border-left-color: #c6e89b; }
+.karte.karte-3.kl-gut .rang { background: #c6e89b; color: #111; }

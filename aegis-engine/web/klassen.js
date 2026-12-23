@@ -7,8 +7,8 @@ export const KLASSEN = {
   brilliant: { name: "Brillant", zeichen: "!!", farbe: "#12b5a5" },
   great: { name: "Großartig", zeichen: "!", farbe: "#3b82f6" },
   tricky: { name: "Tricky", zeichen: "!?", farbe: "#a855f7" },
-  best: { name: "Bester", zeichen: "★", farbe: "#22a03f" },
-  gut: { name: "Gut", zeichen: "✓", farbe: "#8bc34a" },
+  best: { name: "Bester", zeichen: "★", farbe: "#22a03f", farben: ["#0a5c1c", "#2fae4a", "#86dc93"] }, // by rank: the best one darkest
+  gut: { name: "Gut", zeichen: "✓", farbe: "#8bc34a", farben: ["#5d9a2c", "#98cc55", "#c6e89b"] },
   ungenau: { name: "Ungenauigkeit", zeichen: "?!", farbe: "#eab308" },
   fehler: { name: "Fehler", zeichen: "?", farbe: "#f97316" },
   patzer: { name: "Patzer", zeichen: "??", farbe: "#dc2626" },
